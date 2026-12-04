@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>恋いろソーダ</title>
+<meta name="description" content="2〜8人で遊べる相性診断。答えるとみんなが恋いろのクリームソーダになって、相性とトークのお題が出ます。">
+<meta name="share-base" content="https://jagaimomo117-crypto.github.io/koiiro-soda/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful party host, sweet and bubbly: friends, couples and 合コン tables
+   IDEA a retro kissaten menu card: cream-soda glasses, checked tablecloth, a cherry on top
+   PICTURE footed cream-soda glasses drawn in SVG; two flavours poured into one glass
+   COLOUR melon-soda green field, vanilla white card, cherry red accent; night = a dark green kissaten
+   TYPE Mochiy Pop One for titles + M PLUS Rounded 1c
+   LAYOUT one centred menu card on the green field; phone: full-width card, big stacked buttons */
+:root{color-scheme:light dark;
+--field:light-dark(#4cc47a,#0d2a1e);
+--field2:light-dark(#38a764,#173d2c);
+--tile:light-dark(#ffffff,#1d4a35);
+--card:light-dark(#fffdf5,#143326);
+--ink:light-dark(#173d2a,#ecfff3);
+--sub:light-dark(#4d6c5b,#a9cdb8);
+--line:light-dark(#d5e8db,#2f5844);
+--chip:light-dark(#eaf7ee,#1d4433);
+--cream:light-dark(#fff1d2,#25483a);
+--cherry:light-dark(#df2f4b,#ff6278);
+--footInk:light-dark(#0e3621,#b5d9c4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;min-height:100vh;background:var(--field);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.check{height:28px;background:repeating-conic-gradient(var(--field2) 0 25%,var(--tile) 0 50%) 0 0/28px 28px}
+.wrap{max-width:620px;margin:0 auto;padding:18px max(4vw,12px) 36px}
+.card{background:var(--card);border-radius:30px;padding:clamp(18px,4.5vw,32px);box-shadow:0 7px 0 var(--field2)}
+h1,h2,h3{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,9vw,50px)}
+h2{font-size:clamp(24px,6.4vw,32px)}
+h3{font-size:19px}
+[tabindex="-1"]:focus{outline:none}
+body{word-break:auto-phrase;overflow-wrap:anywhere}
+.nw{white-space:nowrap}
+p{margin:0}
+p,li{text-wrap:pretty}
+.sub{color:var(--sub);font-size:14px}
+.mc{display:block;font-weight:800;color:var(--cherry);font-size:15px;margin-bottom:6px}
+.stack{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:10px 20px;border-radius:999px;border:0;background:var(--cherry);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border:2.5px solid var(--ink)}
+.btn.soft{background:var(--chip);color:var(--ink)}
+.btn.line{background:#06c755;color:#fff}
+.btn:active,.choices button:active{transform:translateY(2px)}
+.link{background:none;border:0;padding:8px 2px;color:var(--sub);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:3px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{min-height:56px;border-radius:18px;border:2.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;padding:6px 10px;line-height:1.3}
+.seg button small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.85}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px}
+.stepper button{width:56px;height:56px;border-radius:50%;border:2.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:28px;font-weight:800;cursor:pointer;line-height:1}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper output{font-family:"Mochiy Pop One",sans-serif;font-size:44px;min-width:2.4em;text-align:center;white-space:nowrap}
+.stepper output small{font-size:18px}
+label,.lab{font-weight:800;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:17px;min-height:54px;padding:10px 14px;border-radius:16px;border:2.5px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=text]::placeholder{color:var(--sub);opacity:.8}
+.pill{flex:none;white-space:nowrap;min-height:48px;padding:6px 18px;border-radius:999px;border:2.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.nm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.team{display:flex;gap:6px}
+.team button{width:48px;height:48px;border-radius:14px;border:2.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.team button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.hero{display:grid;gap:10px;justify-items:center;text-align:center}
+.cheers{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-bottom:4px}
+.cheers .pic{width:min(33vw,140px)}
+.cheers .pic:first-child{transform:rotate(-9deg) translateX(6px)}
+.cheers .pic:last-child{transform:rotate(9deg) translateX(-6px)}
+.share textarea{grid-column:1/-1}
+.pic svg{display:block;width:100%;height:auto}
+.how{display:grid;gap:10px;counter-reset:h;list-style:none;padding:0;margin:0}
+.how li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
+.how li::before{counter-increment:h;content:counter(h);width:36px;height:36px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-family:"Mochiy Pop One",sans-serif}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;color:var(--sub);font-size:14px}
+.bar{height:10px;border-radius:999px;background:var(--chip);overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:var(--cherry);border-radius:inherit}
+.q{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(23px,6.4vw,30px);line-height:1.35}
+.choices{display:grid;gap:12px;margin-top:20px}
+.choices button{min-height:64px;border-radius:20px;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:left;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--cherry);width:26px;border-radius:999px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,calc((100% - (var(--c,2) - 1)*12px)/var(--c,2) - .1px)),1fr));gap:12px}
+.fc{border:2.5px solid var(--ink);border-radius:22px;background:var(--cream);color:var(--ink);font:inherit;padding:14px 10px;cursor:pointer;display:grid;gap:6px;justify-items:center;text-align:center;min-height:210px;align-content:center}
+.fc .qm{font-family:"Mochiy Pop One",sans-serif;font-size:54px;line-height:1;color:var(--cherry)}
+.fc.open{background:var(--card);cursor:default}
+.fc .pic{width:84px}
+.fc b{font-size:17px}
+.fc .ty{font-family:"Mochiy Pop One",sans-serif;font-size:16px;line-height:1.3}
+.fc p{font-size:13px;color:var(--sub);line-height:1.5}
+.big{display:grid;gap:12px;justify-items:center;text-align:center}
+.big .pic{width:min(52vw,210px)}
+.pct{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(60px,17vw,92px);line-height:1;color:var(--cherry);white-space:nowrap}
+.pct small{font-size:.42em}
+.pname{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(22px,6vw,28px);line-height:1.25}
+.meters{display:grid;gap:10px;width:100%;max-width:360px;margin:0 auto}
+.meter{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;align-items:center;text-align:left;font-weight:700;font-size:15px}
+.meter span:last-child{display:flex;gap:6px}
+.meter i{width:20px;height:20px;border-radius:50%;background:var(--chip)}
+.meter i.on{background:var(--cherry)}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tips li{background:var(--chip);border-radius:16px;padding:12px 14px;text-align:left}
+.talk{background:var(--cream);border-radius:20px;padding:16px 18px;text-align:left}
+.talk b{display:block;font-size:13px;color:var(--cherry);margin-bottom:4px}
+.ans{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(24px,7vw,32px);color:var(--cherry);line-height:1.3}
+.who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.rank{display:grid;gap:12px}
+.rk{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--chip);border-radius:20px;padding:10px 14px;text-align:left}
+.rk .n{font-family:"Mochiy Pop One",sans-serif;font-size:22px;white-space:nowrap}
+.rk .pic{width:46px}
+.rk .p{font-family:"Mochiy Pop One",sans-serif;font-size:24px;color:var(--cherry);white-space:nowrap}
+.rk.top{background:var(--cream);border:2.5px solid var(--cherry)}
+.rk.hide{justify-items:center;grid-template-columns:minmax(0,1fr);font-weight:800;color:var(--sub);min-height:70px}
+.map{width:100%;max-width:420px;margin:0 auto}
+.map svg{display:block;width:100%;height:auto}
+.table{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+.table figure{margin:0;display:grid;justify-items:center;width:64px;font-size:13px;font-weight:700;text-align:center;line-height:1.3}
+.table .pic{width:52px}
+.share{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+h2+.sub,h2+p{margin-top:8px}
+textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink);resize:vertical}
+.tag{display:inline-block;font-size:13px;font-weight:800;background:var(--ink);color:var(--card);border-radius:999px;padding:2px 12px}
+.foot{font-size:13px;color:var(--footInk);text-align:center;margin-top:18px;line-height:1.7}
+.err{color:var(--cherry);font-weight:700;font-size:14px;min-height:1.4em}
+.rk .sub{font-size:13px;line-height:1.4}
+.pname+.pct{margin-top:0}
+.pc-hint{display:none;grid-column:1/-1;text-align:center}
+.btn{text-wrap:balance}
+@media(hover:hover) and (pointer:fine){.pc-hint{display:block}}
+.gap{margin-top:22px}
+@keyframes pour{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes up{from{transform:translateY(0);opacity:.9}to{transform:translateY(-40px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){.pour .liq{animation:pour 1.4s cubic-bezier(.3,.7,.3,1) both;transform-box:fill-box;transform-origin:50% 100%}}
+@media(max-width:400px){.meter{grid-template-columns:6.6em minmax(0,1fr);font-size:14px}.meter i{width:16px;height:16px}.rk{grid-template-columns:2.6em minmax(0,1fr) auto;padding:10px}}
+</style>
+</head>
+<body>
+<div class="check" aria-hidden="true"></div>
+<main class="wrap">
+  <div id="app" class="card"><h1>恋いろソーダ</h1><p class="sub">読み込み中…</p></div>
+  <p class="foot">診断はお遊びです。答えはこの画面とリンクの中だけに入り、どこにも送られません。<br>© だるま。</p>
+</main>
+<script>
+{
+/* ===== 中身（文章） ===== */
+// タイプの番号 = (距離感がマイナス)*4 + (伝え方がマイナス)*2 + (ペースがマイナス)*1
+const FL=[
+{n:'いちご',c:'#ff6f9c',d:'#c93a6a',t:'まっすぐ甘えんぼ',x:'好きになったら一直線。会いたい・話したい気持ちを、ことばでどんどん伝えるタイプ。',k:'こまめな返信と「好き」のひとことで、いつもごきげん。'},
+{n:'ピーチ',c:'#ffb59e',d:'#d9775c',t:'ことばで包むやさしさ',x:'そばにいたい気持ちを、やさしいことばでゆっくり伝えるタイプ。聞き上手でもある。',k:'急がせないで。気持ちを話せる時間をつくると、心を開いてくれる。'},
+{n:'オレンジ',c:'#ff9838',d:'#d0661a',t:'情熱のサプライズ派',x:'好きな人のためなら即行動。会いに行く、連れ出す、喜ばせる。ことばより動くタイプ。',k:'サプライズには思いきり喜んで。リアクションが何よりのごほうび。'},
+{n:'メロン',c:'#4fcf7f',d:'#23955a',t:'そばにいる安心感',x:'いつもとなりにいてくれる、いちばん落ち着く存在。ことばは少なめでも、行動はまめ。',k:'小さな気づかいに「ありがとう」を。言わなくても続けてくれる。'},
+{n:'レモン',c:'#ffd84a',d:'#c9a312',t:'ノリのいい自由人',x:'明るくてノリがいい。楽しいことは何でも話したいけど、自分の時間も大事にするタイプ。',k:'しばりすぎないのがコツ。楽しい話題をふると止まらない。'},
+{n:'ラムネ',c:'#7fdde3',d:'#2fa5ad',t:'聞き上手の相談相手',x:'ほどよい距離から、じっくり話を聞いてくれる。ことばを大切にする、おだやかなタイプ。',k:'深い話ができる時間をつくって。返信が遅くても気持ちは変わらない。'},
+{n:'ブルーハワイ',c:'#3fa4ff',d:'#1a6fc4',t:'クールな行動派',x:'さっぱりしていて行動が早い。「好き」はあまり言わないけど、いざというとき頼れるタイプ。',k:'ことばより行動を見てあげて。いっしょに新しいことをすると近づける。'},
+{n:'ぶどう',c:'#a777ec',d:'#6f43b8',t:'ミステリアスな一途',x:'心を開くまで時間がかかるけど、好きになったらずっと一途。気持ちは胸にしまうタイプ。',k:'少しずつ距離をつめて。ひみつを話してくれたら、信頼のしるし。'}];
+
+// 質問: [軸, 質問, [[答え, 点]...], トークのお題]  軸 D=距離感(+くっつきたい) E=伝え方(+ことば) P=ペース(+ぐいぐい)
+const QS=[
+['D','LINE、理想のペースは？',[['朝から夜までずっと続けたい',2],['1日に何回かでいい',1],['用があるときだけ',-2]],'1日に何回くらい連絡したい？ 数字で言ってみよう'],
+['D','休みの日、恋人とは？',[['朝から夜までいっしょ',2],['半日くらいがちょうどいい',-1],['自分の予定も大事にしたい',-2]],'理想の休日を、朝から順番に話してみよう'],
+['D','恋人とのおそろい（ペアのもの）は？',[['いろいろそろえたい',2],['1つだけならうれしい',1],['ちょっと照れる',-2]],'おそろいにするなら、何がいい？'],
+['D','ひとりの時間は？',[['あんまりいらない',2],['たまにほしい',-1],['ぜったい必要',-2]],'ひとりの時間、何をしていることが多い？'],
+['D','寝る前の通話は？',[['毎日でもしたい',2],['たまにしたい',1],['しなくていい派',-2]],'寝落ち通話、したことある？'],
+['D','恋人と旅行するなら？',[['ずっといっしょに回りたい',2],['ときどき別行動もいい',-1],['行き先だけ同じでもいい',-2]],'2人で行くなら、どこに旅行したい？'],
+['E','「好き」の伝え方は？',[['ことばで何回でも言う',2],['ここぞというときに言う',1],['行動で分かってほしい',-2]],'最近「好きだな」と思った瞬間は？（人でも物でもOK）'],
+['E','記念日にしたいのは？',[['手紙やメッセージを書く',2],['ふたりでお出かけ',-1],['こっそりプレゼントを用意',-2]],'もらってうれしかったプレゼントは？'],
+['E','ケンカしたら？',[['その日のうちに話し合う',2],['落ち着いてから話す',1],['好きなおやつを渡して仲直り',-2]],'仲直りのきっかけ、何があるとうれしい？'],
+['E','相手が落ちこんでいたら？',[['じっくり話を聞く',2],['だまってそばにいる',-1],['おいしいものに連れ出す',-2]],'元気がないとき、してもらいたいことは？'],
+['E','うれしい愛情表現は？',[['ことばで伝えてくれる',2],['話したことを覚えていてくれる',1],['会いに来てくれる',-2]],'言われてうれしかったひとことは？'],
+['E','SNSに恋人のことを載せる？',[['ふつうに載せたい',2],['顔なしならいい',-1],['載せない派',-2]],'SNSに載せるなら、どんな写真がいい？'],
+['P','恋の始まりは？',[['一目ぼれが多い',2],['話しているうちに',-1],['友達からゆっくり',-2]],'好きになるきっかけって、何が多い？'],
+['P','気になる人がいたら？',[['自分から誘う',2],['きっかけを作って待つ',1],['向こうから来てほしい',-2]],'誘うとしたら、どこに誘う？'],
+['P','初デートの行き先は？',[['テーマパークで一日遊ぶ',2],['相手におまかせ',-1],['カフェでゆっくり話す',-2]],'初デートで行きたい場所を、1つずつ言ってみよう'],
+['P','デートの計画は？',[['その場のノリで決める',2],['だいたい決めておく',1],['きっちり予定を立てる',-2]],'これまででいちばん楽しかったお出かけは？'],
+['P','返信が来ないときは？',[['もう1通送っちゃう',2],['気長に待つ',-1],['ぜんぜん気にしない',-2]],'既読がつかないとき、どうしてる？'],
+['P','サプライズは？',[['するのが大好き',2],['されるのが好き',-1],['ちょっと苦手',-2]],'やってみたいサプライズは？']];
+
+// ふたりのソーダの1行（いちご,ピーチ,オレンジ,メロン,レモン,ラムネ,ブルーハワイ,ぶどう の順で 0-0,0-1…7-7）
+const PAIR=[
+'甘さ2倍。見ている周りが照れちゃうほどのラブラブコンビ',
+'ことばのキャッチボールが止まらない、ふわふわピンクの2人',
+'会いたい気持ちが全開。毎日がイベントみたいな2人',
+'甘えたいいちごを、メロンがどーんと受け止める名コンビ',
+'甘ずっぱい！ 笑いが絶えない、ノリのいい2人',
+'話したいいちごと、聞き上手のラムネ。会話がしゅわっとはずむ',
+'まっすぐな気持ちと行動力。気づけば遠くまで行ける2人',
+'正反対だからこそ気になる。ゆっくり近づくほど深まる2人',
+'やさしさの重ねがけ。いっしょにいるだけでほっとする2人',
+'ことばと行動で、お互いを喜ばせ合うあったか2人組',
+'のんびりペースがぴったり。長く続く安心コンビ',
+'やさしいピーチと元気なレモン。いいとこどりの2人',
+'夜中まで話していられる、おしゃべり上手な2人',
+'気持ちを言うピーチと、動いて見せるブルーハワイ。補い合える2人',
+'ゆっくり心を開いていく、静かでやさしい2人',
+'情熱×情熱。毎日がお祭りの2人',
+'サプライズ好きと、どっしり安心派。ちょうどいいバランス',
+'ビタミンたっぷり！ ノリと勢いで楽しめる2人',
+'動くオレンジと聞くラムネ。お互いの世界が広がる2人',
+'行動力のかたまり。思い立ったらすぐ出発の2人',
+'熱いオレンジが、ミステリアスなぶどうの心を少しずつ開く2人',
+'王道クリームソーダ。ほっとする安心感ナンバーワン',
+'自由なレモンを、メロンがやさしく見守る2人',
+'しずかに寄りそえる、居心地のいい2人',
+'落ち着きと行動力。意外とお互いを頼りにできる2人',
+'ことば少なめでも通じ合える、大人っぽい2人',
+'自由人どうし。気をつかわない友達みたいな2人',
+'しゅわしゅわ爽やか。話題がつきない2人',
+'夏っぽい2人。思いつきで遊びに行ける最強コンビ',
+'明るいレモンが、ぶどうの意外な一面を引き出す2人',
+'聞き上手どうし。ゆったり深く話せる2人',
+'すずしげなブルーの2人。ほどよい距離感が心地いい',
+'言わなくても分かり合える、ひみつ基地みたいな2人',
+'クールどうし。並ぶとかっこいい2人',
+'自分の時間を大事にしながら、ちゃんと想い合える2人',
+'ミステリアス×ミステリアス。2人だけの世界がある2人'];
+
+// 取扱説明書（{p}=プラス側の人、{n}=マイナス側の人）
+const AX={
+D:{nm:'距離感',pp:'2人ともくっつきたい派。会える日は思いきり甘えて、予定を合わせるのも楽しめる2人。',nn:'2人とも自分の時間も大事派。会わない日があっても不安にならないのが2人の強み。',df:'{p}さんはもっと会いたい派、{n}さんは自分の時間も大事派。会う回数や連絡のペースを、最初に話しておくとすれ違わない。'},
+E:{nm:'伝え方',pp:'気持ちをことばで伝え合える2人。「ありがとう」と「好き」を口ぐせにすると最強。',nn:'ことばより行動の2人。たまには「好き」を声に出すと、いつもよりドキッとするかも。',df:'{p}さんはことばで聞きたい派。{n}さん、たまには気持ちを声に出してみて。{p}さんは、{n}さんの行動にこめた気持ちに気づいてあげて。'},
+P:{nm:'ペース',pp:'2人ともぐいぐい派。思いついたらすぐ動けるけど、大事なことは一度立ち止まって話そう。',nn:'2人ともじっくり派。ゆっくり深まる2人。たまには思いきって誘うと、関係が一歩進む。',df:'{p}さんがリード役、{n}さんがブレーキ役。誘うのは{p}さん、行き先を決めるのは{n}さんにすると、うまく回る。'}};
+
+const LUCK=['大吉','中吉','小吉','吉'];
+const ACT2=['同じ飲み物を頼む','写真をいっしょに1枚撮る','好きな曲を1曲ずつ教え合う','帰り道に少し遠回りする','次に行きたいお店を決める','相手のいいところを1つ言う','おすすめのお菓子を交換する','観たい映画を1本決める'];
+const ACTN=['全員で乾杯する','全員の好きな食べ物を当て合う','最後にみんなで写真を撮る','次に集まる日を決める','席替えをしてみる','最近いちばん笑った話をする','全員のおすすめの曲を聞く','好きなお菓子を発表し合う'];
+const METER=['会話のはずみ','安心感','ドキドキ','価値観'];
+/* ===== 計算 ===== */
+const NQ=9,MAXP=8,NAMEMAX=8,SEEDMAX=1679616;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0};
+const rng=seed=>{let a=(seed>>>0)||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuffle=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const newSeed=()=>Math.floor(Math.random()*SEEDMAX);
+// 質問を選ぶ: 3つの軸から3問ずつ。順番もまぜる
+const draw=seed=>{const r=rng(seed+7);let ids=[];for(const ax of['D','E','P']){const pool=QS.map((q,i)=>q[0]===ax?i:-1).filter(i=>i>=0);ids=ids.concat(shuffle(pool,r).slice(0,3))}return shuffle(ids,r)};
+const axes=(ids,ans)=>{const s={D:0,E:0,P:0};ids.forEach((qi,k)=>{const c=QS[qi][2][ans[k]];if(c)s[QS[qi][0]]+=c[1]});return s};
+const typeOf=s=>(s.D<0?4:0)+(s.E<0?2:0)+(s.P<0?1:0);
+const prof=(ids,p)=>{const s=axes(ids,p.ans);return Object.assign({},p,{s,t:typeOf(s)})};
+const pidx=(i,j)=>{if(i>j)[i,j]=[j,i];return i*8-i*(i-1)/2+(j-i)};
+const sodaName=(i,j)=>i===j?`ダブル${FL[i].n}ソーダ`:`${FL[i].n}${FL[j].n}ソーダ`;
+const sodaH=(i,j)=>[i===j?'ダブル':FL[i].n,FL[j].n,'ソーダ'].map(s=>`<span class="nw">${s}</span>`).join('');  // 画面用。味の名前の途中で折り返さない
+// 相性: 60〜99% と4つのメーター（1〜5）。AとBを入れ替えても同じになる
+const compat=(ids,a,b)=>{
+  const A=axes(ids,a.ans),B=axes(ids,b.ans);
+  const dD=Math.abs(A.D-B.D)/12,dE=Math.abs(A.E-B.E)/12,dP=Math.abs(A.P-B.P)/12;
+  let same=0;for(let k=0;k<ids.length;k++)if(a.ans[k]===b.ans[k])same++;
+  const m=same/ids.length;
+  const talk=.4*(1-dE)+.3*m+.3*((A.E+B.E+12)/24);
+  const calm=.6*(1-dD)+.4*(1-dP);
+  const doki=.5*dP+.3*dE+.2*((A.P+B.P+12)/24);
+  const val=.7*m+.3*(1-dD);
+  const raw=.3*talk+.3*calm+.15*doki+.25*val;
+  return{pct:60+Math.round(39*clamp((raw-.15)/.72,0,1)),same,meters:[talk,calm,doki,val].map(v=>1+Math.round(4*clamp(v,0,1)))};
+};
+const tips=(A,B)=>['D','E','P'].map(ax=>{const a=A.s[ax]>=0,b=B.s[ax]>=0,T=AX[ax];
+  if(a&&b)return T.pp;if(!a&&!b)return T.nn;const p=a?A:B,n=a?B:A;return T.df.replaceAll('{p}さん',nmk(p.name+'さん')).replaceAll('{n}さん',nmk(n.name+'さん')).replaceAll('{p}',nmk(p.name)).replaceAll('{n}',nmk(n.name))});
+// ペアの順位（チーム分けのときは違うチームどうしだけ。全員同じチームなら全部）
+const pairs=(ids,P,teams)=>{const all=[],cross=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const c=Object.assign({i,j},compat(ids,P[i],P[j]));all.push(c);if(!(P[i].team!=='n'&&P[i].team===P[j].team))cross.push(c)}
+  const L=teams&&cross.length?cross:all;return L.sort((x,y)=>y.pct-x.pct||y.same-x.same||x.i-y.i||x.j-y.j)};
+const pick1=(arr,r)=>arr.splice(Math.floor(r()*arr.length),1)[0];
+const cl=(qi,a)=>QS[qi][2][a][0];
+// トークのお題（2人）
+const talks2=(ids,A,B,seed)=>{const r=rng(seed^0x5bd1),same=[],diff=[],out=[];ids.forEach((qi,k)=>(A.ans[k]===B.ans[k]?same:diff).push(k));
+  if(same.length){const k=pick1(same,r),qi=ids[k];out.push({h:'2人とも同じ答え',t:`『${QS[qi][1]}』で、2人とも「${cl(qi,A.ans[k])}」。${QS[qi][3]}`})}
+  if(diff.length){const k=pick1(diff,r),qi=ids[k];out.push({h:'答えが分かれた',t:`『${QS[qi][1]}』で、${nmk(A.name+'さん')}は「${cl(qi,A.ans[k])}」、${nmk(B.name+'さん')}は「${cl(qi,B.ans[k])}」。${QS[qi][3]}`})}
+  const rest=same.concat(diff);if(rest.length){const k=pick1(rest,r);out.push({h:'もう1つ',t:QS[ids[k]][3]})}
+  return out};
+// トークのお題（3人以上）
+const talksN=(ids,P,seed)=>{const r=rng(seed^0x2c1b);const st=ids.map((qi,k)=>{const cnt=[0,0,0];P.forEach(p=>cnt[p.ans[k]]++);return{k,qi,cnt,max:Math.max(...cnt)}});
+  const by=st.slice().sort((x,y)=>x.max-y.max||x.k-y.k),sp=by[0],ag=by[by.length-1],out=[];
+  const desc=s=>s.cnt.map((c,i)=>c?`「${cl(s.qi,i)}」${c}人`:'').filter(Boolean).join('、');
+  out.push({h:'意見が割れた',t:`『${QS[sp.qi][1]}』で、${desc(sp)}。${QS[sp.qi][3]}`});
+  if(ag.k!==sp.k){const i=ag.cnt.indexOf(ag.max);out.push({h:ag.max===P.length?'全員一致':'いちばん多かった答え',t:`『${QS[ag.qi][1]}』で「${cl(ag.qi,i)}」が${ag.max}人。${QS[ag.qi][3]}`})}
+  const rest=st.filter(s=>s.k!==sp.k&&s.k!==ag.k);if(rest.length)out.push({h:'もう1つ',t:QS[pick1(rest,r).qi][3]});
+  return out};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const fortune=P=>{const r=rng(fnv(today()+'|'+P.map(p=>p.name).sort().join('|')));return{luck:LUCK[Math.floor(r()*LUCK.length)],act:(P.length===2?ACT2:ACTN)[Math.floor(r()*8)],col:FL[Math.floor(r()*8)]}};
+// 答え合わせの出題（2人は交互に4回、3人以上は3回）
+const guesses=(ids,P,seed)=>{const r=rng(seed^0x77),n=P.length===2?4:3,ks=shuffle(ids.map((_,k)=>k),r).slice(0,n),who=shuffle(P.map((_,i)=>i),r);return ks.map((k,x)=>({k,p:P.length===2?x%2:who[x%who.length]}))};
+
+/* ===== リンク（URLの#に英字・数字・ハイフンだけで入れる） ===== */
+const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhex=h=>{const b=new Uint8Array(h.length/2);for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder('utf-8',{fatal:true}).decode(b)};
+const enc=(G,done)=>{const body=[done?'r1':'s1',G.seed.toString(36),G.teams?'t':'n',...G.players.map(p=>(p.team||'n')+p.ans.join('')+hex(p.name))].join('-');return body+'-'+fnv(body).toString(36)};
+const dec=h=>{const parts=String(h).replace(/^#/,'').split('-');if(parts.length<5)throw new Error('short');
+  const chk=parts.pop(),body=parts.join('-');if(fnv(body).toString(36)!==chk)throw new Error('chk');
+  const[v,sd,fl,...ps]=parts;if(v!=='s1'&&v!=='r1')throw new Error('ver');
+  const seed=parseInt(sd,36);if(!(seed>=0&&seed<SEEDMAX))throw new Error('seed');
+  const players=ps.map(s=>{const m=/^([abn])([0-2]{9})((?:[0-9a-f]{2})+)$/.exec(s);if(!m)throw new Error('player');const name=cleanName(unhex(m[3]));if(!name)throw new Error('name');return{team:m[1],ans:[...m[2]].map(Number),name}});
+  if(!players.length||players.length>MAXP)throw new Error('count');return{done:v==='r1',seed,teams:fl==='t',players}};
+const base=()=>{const m=document.querySelector('meta[name=share-base]'),c=m&&m.content.trim();return c||location.href.split('#')[0]};
+const linkFor=(G,done)=>base()+'#'+enc(G,done);
+const cleanName=s=>[...String(s).replace(/[\u0000-\u001f\u007f]/g,'').trim().replace(/\s+/g,' ')].slice(0,NAMEMAX).join('');
+// 名前を行の途中で切らないための目印（表示のときに <span class="nw"> にする）
+const nmk=s=>'\u0001'+s+'\u0002',nwN=s=>s.replace(/\u0001([^\u0001\u0002]*)\u0002/g,'<span class="nw">$1</span>');
+const uniqName=(nm,list)=>{let x=nm,i=2;while(list.includes(x))x=[...nm].slice(0,NAMEMAX-1).join('')+i++;return x};
+
+/* ===== 保存（このブラウザの中だけ） ===== */
+const KEY='koiiro-soda-v1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.v===1&&v.scr!=='start'?v:null}catch(e){return null}};
+const forget=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+/* ===== 絵（クリームソーダ） ===== */
+let S=null,gid=0;
+const ids=()=>draw(S.seed);
+// a=下の味, b=上の味（同じなら1つの味）。a=null で空のグラス。o.w を渡すと地図用の入れ子SVG
+const soda=(a,b,o)=>{o=o||{};if(b==null)b=a;const id='g'+(++gid),em=a==null,A=em?null:FL[a],B=em?null:FL[b];
+  const lab=em?'空のグラス':a===b?`${A.n}ソーダ`:sodaName(a,b);
+  const pos=o.w?` x="${o.x}" y="${o.y}" width="${o.w}" height="${(o.w*1.75).toFixed(1)}"`:'';
+  const bowl='M20 46C20 112 33 152 60 164C87 152 100 112 100 46Z';
+  const st=em?[]:a===b?[[0,A.d],[1,A.c]]:[[0,A.c],[.4,A.c],[.62,B.c],[1,B.c]];
+  return`<svg viewBox="0 0 120 210"${pos} role="img" aria-label="${esc(lab)}"><defs><clipPath id="${id}c"><path d="${bowl}"/></clipPath>${em?'':`<linearGradient id="${id}l" x1="0" y1="1" x2="0" y2="0">${st.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}"/>`).join('')}</linearGradient>`}</defs>
+<ellipse cx="60" cy="202" rx="30" ry="6" fill="currentColor" opacity=".16"/>
+<path d="M54 163h12v30h12a4 4 0 0 1 0 8H42a4 4 0 0 1 0-8h12z" fill="#fff" fill-opacity=".6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+<path d="${bowl}" fill="#fff" fill-opacity=".38"/>
+<g clip-path="url(#${id}c)">${em?'':`<g class="liq"><rect x="10" y="60" width="100" height="110" fill="url(#${id}l)"/><g fill="#fff" opacity=".6"><circle cx="40" cy="140" r="3"/><circle cx="52" cy="118" r="2.2"/><circle cx="72" cy="134" r="2.6"/><circle cx="46" cy="94" r="2"/><circle cx="80" cy="104" r="3"/><circle cx="62" cy="152" r="2"/></g><rect x="30" y="64" width="20" height="18" rx="4" fill="#fff" opacity=".45" transform="rotate(-12 40 73)"/><rect x="62" y="66" width="18" height="16" rx="4" fill="#fff" opacity=".4" transform="rotate(10 71 74)"/></g>`}</g>
+<path d="M84 150L104 10" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M84 150L104 10" stroke="#e2334d" stroke-width="7" stroke-dasharray="7 7" stroke-linecap="round"/>
+<path d="${bowl}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M30 62C30 100 38 128 51 145" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+${em?'':`<path d="M33 50a27 22 0 0 1 54 0c0 5-3 8-6 7c-2 5-7 6-9 2c-3 4-8 4-10 0c-3 4-8 3-9-1c-4 3-9 1-9-4c-6 1-11 0-11-4z" fill="#fffaf0" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="73" cy="20" r="8.5" fill="#e2334d" stroke="currentColor" stroke-width="2.4"/><circle cx="70" cy="17" r="2.4" fill="#fff" opacity=".85"/><path d="M73 12q2-9 10-11" fill="none" stroke="#2f8a3e" stroke-width="2.6" stroke-linecap="round"/>`}
+</svg>`};
+const pic=(a,b,cls)=>`<div class="pic${cls?' '+cls:''}">${soda(a,b)}</div>`;
+// 相性マップ: グラスを輪に並べ、線が太いほど相性がいい。いちばんのペアはハート
+const mapSvg=(I,P,best,teams)=>{const n=P.length,cx=180,cy=170,R=n<=4?105:120,w=n<=4?46:38,h=w*1.75;
+  const pt=P.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]}),f=v=>v.toFixed(1);let lines='';
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const p=compat(I,P[i],P[j]).pct,same=teams&&P[i].team!=='n'&&P[i].team===P[j].team,b=best&&best.i===i&&best.j===j,q=(p-60)/39;
+    lines+=`<line x1="${f(pt[i][0])}" y1="${f(pt[i][1])}" x2="${f(pt[j][0])}" y2="${f(pt[j][1])}" stroke="${b?'var(--cherry)':'currentColor'}" stroke-width="${f((b?3:1)+q*6)}" opacity="${b?1:same?.14:f(.22+q*.45)}"${same?' stroke-dasharray="4 6"':''} stroke-linecap="round"/>`}
+  const heart=best?`<path transform="translate(${f((pt[best.i][0]+pt[best.j][0])/2)} ${f((pt[best.i][1]+pt[best.j][1])/2-7)})" d="M0 4C-2-2-10-1-10 5c0 5 7 8 10 11 3-3 10-6 10-11 0-6-8-7-10-1z" fill="var(--cherry)" stroke="var(--card)" stroke-width="2"/>`:'';
+  const cups=P.map((p,i)=>soda(p.t,p.t,{x:f(pt[i][0]-w/2),y:f(pt[i][1]-h*.62),w})).join('');
+  const names=P.map((p,i)=>`<text x="${f(pt[i][0])}" y="${f(pt[i][1]+h*.38+14)}" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" stroke="var(--card)" stroke-width="4" paint-order="stroke">${esc(p.name)}</text>`).join('');
+  return`<svg viewBox="0 0 360 360" role="img" aria-label="相性マップ。線が太いほど相性がいいペア">${lines}${heart}${cups}${names}</svg>`};
+const table=P=>`<div class="table">${P.map(p=>`<figure>${pic(p.t)}<figcaption>${esc(p.name)}</figcaption></figure>`).join('')}</div>`;
+
+/* ===== 画面（スタート〜質問） ===== */
+const app=document.getElementById('app');
+const SAMPLE=['あおい','はる','そうた','みお','りく','ゆい','かいと','さき'];
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const fresh=o=>Object.assign({v:1,mode:'local',teams:false,n:4,seed:newSeed(),players:[],draft:[],dteam:[],cur:0,k:0,scr:'start',step:0,ui:{},from:null,demo:false},o||{});
+const teamSel=(i,v)=>`<div class="team" role="group" aria-label="${i+1}人目のチーム">${['a','b'].map(t=>`<button data-act="tm" data-i="${i}" data-v="${t}" aria-pressed="${v===t}">${t.toUpperCase()}</button>`).join('')}</div>`;
+const shareBtns=(txt,who)=>`<a class="btn line" href="https://line.me/R/share?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">LINEで${who}送る</a>
+${navigator.share&&!inFrame?`<button class="btn soft" data-act="native" data-t="${esc(txt)}">ほかのアプリで送る</button>`:''}<button class="btn soft" data-act="copy" data-t="${esc(txt)}">リンクをコピー</button><textarea class="cpbox" rows="4" readonly hidden aria-label="コピー用のテキスト">${esc(txt)}</textarea>`;
+const pcHint='<p class="sub pc-hint">LINEのボタンは、スマホのLINEアプリで開きます。パソコンからは「リンクをコピー」で送ってね。</p>';
+const V={};
+const svWho=sv=>{if(!sv)return[];const arr=x=>Array.isArray(x)?x:[],ps=arr(sv.players).length?arr(sv.players):arr(sv.from&&sv.from.players);
+  return ps.length?ps.map(p=>String(p&&p.name||'')).filter(Boolean):arr(sv.draft).filter(x=>typeof x==='string').map(cleanName).filter(Boolean)};
+V.start=()=>{const sv=S.demo?null:load(),L=S.mode==='local',who=svWho(sv);
+  return`<div class="hero"><div class="cheers">${pic(0)}${pic(3)}</div><h1>恋いろソーダ</h1><p>答えると、みんなが恋いろのクリームソーダに。相性と、話のネタが出てくる診断です。</p></div>
+${who.length?`<div class="talk gap"><b>前回の続きがあります</b><p>${esc(who.join('・'))}</p><div class="row" style="margin-top:8px"><button class="btn soft" data-act="resume" style="width:auto;flex:1">続きから</button><button class="link" data-act="discard">消す</button></div></div>`:''}
+<div class="stack gap">
+<div><span class="lab">遊び方</span><div class="seg" role="group" aria-label="遊び方"><button data-act="mode" data-v="local" aria-pressed="${L}">1台で回す<small>その場にいる人と</small></button><button data-act="mode" data-v="baton" aria-pressed="${!L}">リンクでバトン<small>LINEで順番に回す</small></button></div></div>
+${L?`<div><span class="lab" id="nl">人数</span><div class="stepper"><button data-act="n" data-v="-1" aria-label="1人へらす"${S.n<=2?' disabled':''}>−</button><output aria-labelledby="nl" aria-live="polite">${S.n}<small>人</small></output><button data-act="n" data-v="1" aria-label="1人ふやす"${S.n>=MAXP?' disabled':''}>＋</button></div></div>`:'<p class="sub">1人目が答えたら、リンクをLINEで次の人に送ります。2〜8人で遊べます。</p>'}
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>チーム分け</b><p class="sub">合コン向け。違うチームどうしで相性を出します</p></div><button class="pill" data-act="teams" aria-pressed="${S.teams}">${S.teams?'オン':'オフ'}</button></div>
+<button class="btn" data-act="go">はじめる</button></div>
+<ol class="how gap"><li>1人9問、直感で答える（1分くらい）</li><li>みんなで予想しながら、結果を1つずつめくる</li><li>相性と「話すお題」で盛り上がる</li></ol>`};
+V.names=()=>`<span class="mc">まずは名前を教えてね</span><h2>参加する人</h2><p class="sub">ニックネームでOK。本名は入れないでね（8文字まで）</p>
+<div class="stack gap">${Array.from({length:S.n},(_,i)=>`<div><label for="nm${i}">${i+1}人目</label><div class="nm"><input type="text" id="nm${i}" maxlength="16" autocomplete="off" placeholder="例：${SAMPLE[i]}" value="${esc(S.draft[i]||'')}">${S.teams?teamSel(i,S.dteam[i]):''}</div></div>`).join('')}</div>
+<p class="err" id="err" role="alert"></p><div class="stack"><button class="btn" data-act="names">質問をはじめる</button><button class="link" data-act="home">もどる</button></div>`;
+V.join=()=>{const F=S.from,ps=F?F.players:[],full=ps.length>=MAXP;
+  return`<span class="mc">${F?'バトンが届いたよ！':'リンクでバトン'}</span><h2>${F?'あなたの番です':'1人目のあなたから'}</h2>
+<p>${F?esc(ps.map(p=>p.name).join('・'))+'さんが答えました。':'答えたら、リンクをLINEで次の人に送ってね。'}</p>
+${full?`<p class="gap">もう${MAXP}人そろっています。</p><button class="btn gap" data-act="finish">結果を見る</button>`:`<div class="stack gap"><div><label for="nm0">ニックネーム</label><div class="nm"><input type="text" id="nm0" maxlength="16" autocomplete="off" placeholder="例：${SAMPLE[ps.length]}" value="${esc(S.draft[0]||'')}">${S.teams?teamSel(0,S.dteam[0]):''}</div><p class="sub" style="margin-top:6px">本名は入れないでね（8文字まで）。答えはリンクの中にだけ入ります。</p></div>
+<p class="err" id="err" role="alert"></p><button class="btn" data-act="join">9問に答える</button>${F&&ps.length>=2?`<button class="btn ghost" data-act="finish">答えずに結果を見る（${ps.length}人）</button>`:''}</div>`}
+<button class="link gap" data-act="home">${F?'自分たちで最初から遊ぶ':'もどる'}</button>`};
+V.handoff=()=>{const p=S.players[S.cur];return`<div class="big"><span class="mc">${S.cur+1}人目 / ${S.players.length}人</span><h2>${esc(p.name)}さんの番です</h2><p>スマホを${esc(p.name)}さんに渡してね。ほかの人は画面を見ないでね。</p>${pic(null)}<button class="btn" data-act="startq">はじめる</button></div>`};
+V.quiz=()=>{const I=ids(),p=S.players[S.cur],q=QS[I[S.k]];
+  return`<div class="prog"><span>${esc(p.name)}さん</span><span>${S.k+1} / ${NQ}</span></div><div class="bar"><i style="width:${(S.k/NQ*100).toFixed(1)}%"></i></div>
+<p class="q">${esc(q[1])}</p><div class="choices">${q[2].map((c,i)=>`<button data-act="ans" data-v="${i}">${esc(c[0])}</button>`).join('')}</div>
+<div class="row gap" style="justify-content:space-between"><button class="link" data-act="back">ひとつ戻る</button><button class="link" data-act="home">中断する</button></div>`};
+V.pass=()=>{const url=linkFor({seed:S.seed,teams:S.teams,players:S.players},false),me=S.players[S.players.length-1];
+  const txt=`恋いろソーダの相性診断のバトンが届いたよ！（${S.players.map(p=>p.name).join('・')}が回答ずみ）\n9問に答えてね → ${url}`;
+  return`<div class="big"><span class="mc">${esc(me.name)}さん、答えたよ！</span><h2>次の人にバトンを渡そう</h2>${pic(null)}<p>あなたのソーダの味は、全員がそろってからのお楽しみ。全員が答えたら、最後の人が「結果を見る」を押してね。</p></div>
+<div class="stack gap">${shareBtns(txt,'次の人に')}${pcHint}${S.players.length>=2?`<button class="btn ghost" data-act="finish">ここで結果を見る（${S.players.length}人）</button>`:''}</div>`};
+/* ===== 画面（結果発表） ===== */
+const steps=()=>S.players.length===2?['types','guess','pair','talk','luck']:['types','guess','rank','talk','luck'];
+const res=()=>{const I=ids(),P=S.players.map(p=>prof(I,p)),two=P.length===2,R={I,P,two,luck:fortune(P),gs:guesses(I,P,S.seed)};
+  if(two){R.c=compat(I,P[0],P[1]);R.tips=tips(P[0],P[1]);R.talk=talks2(I,P[0],P[1],S.seed)}else{R.rank=pairs(I,P,S.teams);R.talk=talksN(I,P,S.seed)}return R};
+const head=()=>`<div class="dots" aria-hidden="true">${steps().map((_,i)=>`<i class="${i===S.step?'on':''}"></i>`).join('')}</div>`;
+const skip='<button class="link" data-act="sum">まとめて見る</button>';
+const meters=m=>`<div class="meters">${m.map((v,i)=>`<div class="meter"><span>${METER[i]}</span><span role="img" aria-label="5段階の${v}">${[1,2,3,4,5].map(x=>`<i class="${x<=v?'on':''}"></i>`).join('')}</span></div>`).join('')}</div>`;
+const talkCards=R=>R.talk.map(t=>`<div class="talk"><b>${esc(t.h)}</b><p>${nwN(esc(t.t))}</p></div>`).join('');
+const tipList=R=>`<ul class="tips" style="margin-top:10px">${R.tips.map(t=>`<li>${nwN(esc(t))}</li>`).join('')}</ul>`;
+const rankRow=(R,x,i)=>{const A=R.P[x.i],B=R.P[x.j];return`<div class="rk${i===0?' top':''}"><span class="n">${i+1}位</span><div class="row" style="flex-wrap:nowrap;gap:8px">${pic(A.t,B.t)}<div><b>${esc(A.name)} × ${esc(B.name)}</b><p class="sub">${sodaH(A.t,B.t)}</p></div></div><span class="p">${x.pct}%</span></div>`};
+const sync=R=>{const u=S.ui;if(!R.two||!u.tries||!(u.tries[0]+u.tries[1]))return'';return`<p class="sub">以心伝心度：${R.P.map((p,i)=>`${esc(p.name)}さん ${u.hits[i]}/${u.tries[i]}問`).join('、')}</p>`};
+V.reveal=()=>{const R=res(),u=S.ui;switch(steps()[S.step]){
+case'types':{const open=u.open||[],all=open.length>=R.P.length;
+  return head()+`<span class="mc">まずは、みんなの恋いろから</span><h2>何味のソーダか、予想してからめくってね</h2>
+<div class="cards gap" style="--c:${R.P.length===3||R.P.length>4?3:2}">${R.P.map((p,i)=>open.includes(i)?`<div class="fc open">${pic(p.t)}<b>${esc(p.name)}さん</b><span class="ty">${FL[p.t].n}ソーダ<br>「${FL[p.t].t}」</span><p>${FL[p.t].x}</p></div>`:`<button class="fc" data-act="flip" data-i="${i}" aria-label="${esc(p.name)}さんのカードをめくる"><span class="qm">?</span><b>${esc(p.name)}さん</b><span class="sub">予想してからタップ</span></button>`).join('')}</div>
+<div class="stack gap"><button class="btn${all?'':' soft'}" data-act="next">${all?'次へ：答え合わせ':'めくらずに次へ'}</button>${skip}</div>`}
+case'guess':{const g=u.g||0,G=R.gs[g],p=R.P[G.p],qi=R.I[G.k],a=p.ans[G.k],gu=R.two?R.P[1-G.p]:null;
+  const same=R.P.filter((x,i)=>i!==G.p&&x.ans[G.k]===a).map(x=>esc(x.name));
+  return head()+`<span class="mc">答え合わせ ${g+1} / ${R.gs.length}</span><h2>${esc(p.name)}さんの答えを当てよう</h2>
+<div class="talk gap"><b>しつもん</b><p class="q" style="font-size:clamp(20px,5.6vw,24px)">${esc(QS[qi][1])}</p><p class="sub" style="margin-top:6px">${QS[qi][2].map(c=>esc(c[0])).join(' ／ ')}</p></div>
+${u.shown?`<div class="big gap"><p class="sub">${esc(p.name)}さんの答えは…</p><p class="ans">「${esc(cl(qi,a))}」</p><p>${same.length?'同じ答え：'+same.join('・')+'さん':'同じ答えの人はいませんでした'}</p></div>
+${R.two&&!u.marked?`<p class="gap" style="text-align:center;font-weight:800">${esc(gu.name)}さんの予想は？</p><div class="seg" style="margin-top:8px"><button data-act="hit" data-v="1">当たり！</button><button data-act="hit" data-v="0">はずれ…</button></div>`:`<button class="btn gap" data-act="gnext">${g+1<R.gs.length?'次のしつもん':'次へ：相性発表'}</button>`}`
+:`<p class="gap">${R.two?esc(gu.name)+'さんが予想して、声に出して言ってね。':'みんなで「せーの！」で予想を言ってね。'}</p><button class="btn gap" data-act="show">答えを見る</button>`}
+<div class="stack" style="margin-top:8px">${skip}</div>`}
+case'pair':{const A=R.P[0],B=R.P[1],c=R.c;
+  return head()+`<span class="mc">では、ふたりの相性を発表します！</span><div class="big">${pic(A.t,B.t,'pour')}<h2 class="pname">${esc(A.name)} × ${esc(B.name)}<br>「${sodaH(A.t,B.t)}」</h2><p class="pct">${c.pct}<small>%</small></p><p>${PAIR[pidx(A.t,B.t)]}</p>${c.pct<70?'<p class="sub">これから仲良くなれる「伸びしろペア」！</p>':''}${meters(c.meters)}${sync(R)}</div>
+<h3 class="gap">ふたりの取扱説明書</h3>${tipList(R)}
+<div class="stack gap"><button class="btn" data-act="next">次へ：トークのお題</button>${skip}</div>`}
+case'rank':{const rk=R.rank.slice(0,3),n=u.rk||0;
+  return head()+`<span class="mc">相性のいいペアを、第${rk.length}位から発表します！</span><h2>${S.teams?'チームをこえた':'このテーブルの'}相性ランキング</h2>
+<div class="rank gap">${rk.map((x,i)=>i>=rk.length-n?rankRow(R,x,i):`<div class="rk hide">第${i+1}位は…？</div>`).join('')}</div>
+${n<rk.length?`<button class="btn gap" data-act="rk">第${rk.length-n}位を発表</button>`:`<div class="map gap pour">${mapSvg(R.I,R.P,rk[0],S.teams)}</div><p class="sub" style="text-align:center">線が太いほど相性がいいペア。ハートがいちばんのペア${S.teams?'（点線は同じチーム）':''}</p><button class="btn gap" data-act="next">次へ：トークのお題</button>`}
+<div class="stack" style="margin-top:8px">${skip}</div>`}
+case'talk':return head()+`<span class="mc">ここからはトークタイム</span><h2>お題を1つ選んで、話してみて</h2><div class="stack gap">${talkCards(R)}</div><div class="stack gap"><button class="btn" data-act="next">次へ：今日の運勢</button>${skip}</div>`;
+default:{const L=R.luck;
+  return head()+`<span class="mc">最後に、今日の運勢です</span><h2>今日の${R.two?'ふたり':'テーブル'}運</h2><div class="big gap">${pic(FL.indexOf(L.col))}<p class="pct" style="font-size:clamp(48px,14vw,72px)">${L.luck}</p><p>ラッキーアクション：<b>${esc(L.act)}</b></p><p>ラッキーソーダ：<b>${L.col.n}</b></p><p class="sub">占いはお遊びです。日付が変わると運勢も変わります。</p></div><div class="stack gap"><button class="btn" data-act="sum">結果をまとめて見る</button></div>`}}};
+V.sum=()=>{const R=res(),url=linkFor({seed:S.seed,teams:S.teams,players:S.players},true);let top,txt;
+  if(R.two){const A=R.P[0],B=R.P[1];txt=`${A.name}と${B.name}は「${sodaName(A.t,B.t)}」で相性${R.c.pct}%！ 恋いろソーダで相性診断したよ → ${url}`;
+    top=`<div class="big">${pic(A.t,B.t)}<p class="pname">${esc(A.name)} × ${esc(B.name)}<br>「${sodaH(A.t,B.t)}」</p><p class="pct">${R.c.pct}<small>%</small></p><p>${PAIR[pidx(A.t,B.t)]}</p>${meters(R.c.meters)}${sync(R)}</div>`}
+  else{const b=R.rank[0],A=R.P[b.i],B=R.P[b.j];txt=`${R.P.length}人で恋いろソーダの相性診断！ ベストペアは${A.name}と${B.name}（${b.pct}%）→ ${url}`;
+    top=`<div class="big"><span class="tag">ベストペア</span>${pic(A.t,B.t)}<p class="pname">${esc(A.name)} × ${esc(B.name)}<br>「${sodaH(A.t,B.t)}」</p><p class="pct">${b.pct}<small>%</small></p></div><div class="map gap">${mapSvg(R.I,R.P,b,S.teams)}</div>`}
+  return`${S.demo?'<p><span class="tag">見本データ</span></p>':''}<span class="mc">恋いろソーダ</span><h2>${R.two?'ふたりの相性':'みんなの相性'}</h2><div class="gap">${top}</div>
+<h3 class="gap">みんなの恋いろ</h3><div class="stack" style="margin-top:10px">${R.P.map(p=>`<div class="rk" style="grid-template-columns:auto minmax(0,1fr)">${pic(p.t)}<div><b>${esc(p.name)}さん${S.teams&&p.team!=='n'?`（${p.team.toUpperCase()}チーム）`:''}</b><p>${FL[p.t].n}ソーダ「${FL[p.t].t}」</p><p class="sub">${FL[p.t].k}</p></div></div>`).join('')}</div>
+${R.two?`<h3 class="gap">ふたりの取扱説明書</h3>${tipList(R)}`:`<h3 class="gap">相性ランキング</h3><div class="rank" style="margin-top:10px">${R.rank.slice(0,3).map((x,i)=>rankRow(R,x,i)).join('')}</div>`}
+<h3 class="gap">トークのお題</h3><div class="stack" style="margin-top:10px">${talkCards(R)}</div>
+<h3 class="gap">今日の${R.two?'ふたり':'テーブル'}運</h3><p style="margin-top:6px"><b>${R.luck.luck}</b>　ラッキーアクション：${esc(R.luck.act)}</p>
+<h3 class="gap">結果を送る</h3><div class="share" style="margin-top:10px">${shareBtns(txt,'')}<a class="btn soft" href="https://x.com/intent/post?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Xでシェア</a>${pcHint}</div>
+<div class="stack gap"><button class="btn" data-act="again">同じメンバーで、別の質問でもう一回</button><button class="btn ghost" data-act="home">最初から</button></div>`};
+V.err=()=>`<h2>リンクが途中で切れているみたい</h2><p class="gap">送ってもらったリンクを、最後までコピーできているか確かめてね。LINEなら、メッセージを長押しして「コピー」すると全部コピーできます。</p><button class="btn gap" data-act="home">自分たちで最初から遊ぶ</button>`;
+/* ===== 動き ===== */
+let lastHash='';
+const setHash=h=>{lastHash='#'+h;try{location.hash=h}catch(e){}};
+const render=()=>{const f=V[S.scr]||V.start;app.innerHTML=(S.demo&&S.scr!=='sum'?'<p style="margin:0 0 8px"><span class="tag">見本データ</span></p>':'')+f();
+  const h=app.querySelector('h1,h2,.q');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){}}
+  if(!S.demo&&S.scr!=='start'&&S.scr!=='err')save()};
+const go=(scr,o)=>{Object.assign(S,o||{},{scr});render();window.scrollTo(0,0)};
+const err=m=>{const e=document.getElementById('err');if(e)e.textContent=m};
+const readDraft=()=>app.querySelectorAll('input[id^=nm]').forEach(el=>{S.draft[+el.id.slice(2)]=el.value});
+const copyPlayers=ps=>ps.map(p=>({name:p.name,team:p.team,ans:p.ans.slice()}));
+const A={
+mode:b=>{S.mode=b.dataset.v;render()},
+n:b=>{S.n=clamp(S.n+ +b.dataset.v,2,MAXP);render()},
+teams:()=>{S.teams=!S.teams;render()},
+go:()=>{Object.assign(S,{seed:newSeed(),players:[],draft:[],ui:{},step:0,from:null});
+  if(S.mode==='local'){S.dteam=Array.from({length:MAXP},(_,i)=>i<S.n/2?'a':'b');go('names')}else{S.dteam=['a'];go('join')}},
+tm:b=>{readDraft();S.dteam[+b.dataset.i]=b.dataset.v;render()},
+names:()=>{readDraft();const list=[];for(let i=0;i<S.n;i++){const nm=cleanName(S.draft[i]||'');if(!nm){err(`${i+1}人目の名前を入れてね`);document.getElementById('nm'+i).focus();return}list.push(uniqName(nm,list))}
+  S.players=list.map((name,i)=>({name,team:S.teams?(S.dteam[i]||'a'):'n',ans:[]}));go('handoff',{cur:0,k:0})},
+startq:()=>go('quiz',{k:0}),
+ans:b=>{const p=S.players[S.cur];p.ans[S.k]=+b.dataset.v;if(S.k+1<NQ){S.k++;render();return}
+  p.ans=p.ans.slice(0,NQ);if(S.mode==='baton')go('pass');else if(S.cur+1<S.players.length)go('handoff',{cur:S.cur+1,k:0});else go('reveal',{step:0,ui:{}})},
+back:()=>{if(S.k>0){S.k--;render()}else if(S.mode==='baton'){S.players.pop();go('join')}else go('handoff')},
+join:()=>{readDraft();const nm=cleanName(S.draft[0]||'');if(!nm){err('ニックネームを入れてね');return}
+  const prev=S.from?copyPlayers(S.from.players):[];prev.push({name:uniqName(nm,prev.map(p=>p.name)),team:S.teams?(S.dteam[0]||'a'):'n',ans:[]});
+  S.players=prev;go('quiz',{cur:prev.length-1,k:0})},
+finish:()=>{if(S.scr==='join'&&S.from)S.players=copyPlayers(S.from.players);if(S.players.length<2)return;
+  setHash(enc({seed:S.seed,teams:S.teams,players:S.players},true));go('reveal',{step:0,ui:{}})},
+flip:b=>{const o=S.ui.open||(S.ui.open=[]),i=+b.dataset.i;if(!o.includes(i))o.push(i);render()},
+next:()=>{if(S.step+1<steps().length){S.step++;S.ui.shown=false;S.ui.marked=false;render();window.scrollTo(0,0)}else go('sum')},
+show:()=>{S.ui.shown=true;render()},
+hit:b=>{const G=res().gs[S.ui.g||0],gi=1-G.p,u=S.ui;u.hits=u.hits||[0,0];u.tries=u.tries||[0,0];u.tries[gi]++;if(b.dataset.v==='1')u.hits[gi]++;u.marked=true;render()},
+gnext:()=>{const g=(S.ui.g||0)+1;S.ui.shown=false;S.ui.marked=false;if(g<res().gs.length){S.ui.g=g;render()}else A.next()},
+rk:()=>{S.ui.rk=(S.ui.rk||0)+1;render()},
+sum:()=>go('sum'),
+again:()=>{Object.assign(S,{seed:newSeed(),ui:{},step:0});
+  if(S.mode==='baton'){Object.assign(S,{from:null,players:[],draft:[],dteam:['a']});setHash('start');go('join')}
+  else{S.players=S.players.map(p=>({name:p.name,team:p.team,ans:[]}));go('handoff',{cur:0,k:0})}},
+home:()=>{if(location.hash.length>1)setHash('start');S=fresh({mode:S.mode,teams:S.teams,n:S.n});render();window.scrollTo(0,0)},
+resume:()=>{const v=load();if(v){S=v;render()}},
+discard:()=>{forget();render()},
+copy:async b=>{const box=b.parentNode.querySelector('.cpbox');try{await navigator.clipboard.writeText(b.dataset.t);b.textContent='コピーしました！'}catch(e){if(box){box.hidden=false;box.focus();box.select()}b.textContent='下の文をコピーしてね'}},
+native:async b=>{try{await navigator.share({text:b.dataset.t})}catch(e){}}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!app.contains(b))return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b)}});
+app.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229||!e.target.matches('input[id^=nm]'))return;e.preventDefault();
+  const nx=document.getElementById('nm'+(+e.target.id.slice(2)+1));if(nx)nx.focus();else{const b=app.querySelector('[data-act=names],[data-act=join]');if(b)b.click()}});
+
+/* ===== 見本データ（確認用。#demo-画面名-人数-team-dark） ===== */
+const DEMO=[[0,0,1,0,0,1,0,0,1],[2,1,2,2,1,2,1,2,2],[0,1,0,1,0,1,0,1,0],[1,2,1,1,0,2,2,1,1],[2,2,2,0,0,0,1,1,1],[0,0,0,2,2,2,0,1,2],[1,0,2,1,0,2,1,0,2],[2,0,1,2,0,1,2,0,1]];
+const demoState=(n,tm)=>fresh({demo:true,teams:tm,n,seed:4242,dteam:Array.from({length:MAXP},(_,i)=>i<n/2?"a":"b"),players:Array.from({length:n},(_,i)=>({name:SAMPLE[i],team:tm?(i<n/2?'a':'b'):'n',ans:DEMO[i].slice()})),cur:Math.min(1,n-1),k:3});
+const demo=h=>{const ps=h.split('-').slice(1),scr=ps[0],n=clamp(+(ps.find(p=>/^\d+$/.test(p))||2),2,MAXP),st={types:0,guess:1,pair:2,rank:2,talk:3,luck:4};
+  if(ps.includes('dark'))document.documentElement.dataset.theme='dark';S=demoState(n,ps.includes('team'));
+  if(scr in st)Object.assign(S,{scr:'reveal',step:st[scr],ui:{open:scr==='types'?[0,1]:[],g:0,shown:scr==='guess',rk:scr==='rank'?3:0}});else S.scr=V[scr]?scr:'start';
+  if(scr==='join')S.from={players:copyPlayers(S.players.slice(0,n-1))};render()};
+
+/* ===== 自己テスト（#selftest） ===== */
+const selftest=()=>{const out=[];let ok=0,ng=0;const t=(nm,c)=>{if(c)ok++;else{ng++;if(out.length<40)out.push('NG: '+nm)}};
+  const r=rng(12345),NM=['あおい','はる','Ken','みお🍒','り く','ゆい','かいと','さきちゃんです'],ra=()=>Array.from({length:NQ},()=>Math.floor(r()*3));
+  for(let n=1;n<=MAXP;n++)for(const tm of[false,true]){const G={seed:Math.floor(r()*SEEDMAX),teams:tm,players:Array.from({length:n},(_,i)=>({name:cleanName(NM[i]),team:tm?(i%2?'b':'a'):'n',ans:ra()}))};
+    for(const done of[false,true]){const h=enc(G,done);let D=null,bad=false;t('hashの文字 '+n,/^[a-z0-9-]+$/.test(h));try{D=dec('#'+h)}catch(e){}
+      const key=ps=>ps.map(p=>[p.name,p.team,p.ans.join('')].join('|')).join('/');
+      t(`往復 n=${n} team=${tm} done=${done}`,!!D&&D.done===done&&D.seed===G.seed&&D.teams===tm&&key(D.players)===key(G.players));
+      try{dec(h.slice(0,-5))}catch(e){bad=true}t('切れたリンク '+n,bad)}}
+  let bad2=false;try{dec('s1-zz-n-x-1')}catch(e){bad2=true}t('こわれたリンク',bad2);
+  for(let x=0;x<400;x++){const I=draw(Math.floor(r()*SEEDMAX)),a={ans:ra()},b={ans:ra()},c1=compat(I,a,b),c2=compat(I,b,a);
+    t('相性60〜99',c1.pct>=60&&c1.pct<=99);t('入れ替えても同じ',c1.pct===c2.pct&&c1.meters.join()===c2.meters.join());t('メーター1〜5',c1.meters.every(v=>v>=1&&v<=5))}
+  for(let x=0;x<60;x++){const s=Math.floor(r()*SEEDMAX),I=draw(s);t('同じ番号は同じ質問',draw(s).join()===I.join());t('9問・重なりなし',I.length===NQ&&new Set(I).size===NQ);t('軸ごとに3問',['D','E','P'].every(ax=>I.filter(i=>QS[i][0]===ax).length===3))}
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){t(`ペア ${i}-${j}`,typeof PAIR[pidx(i,j)]==='string'&&PAIR[pidx(i,j)].length>5&&pidx(i,j)===pidx(j,i));t('名前 '+i+j,!/undefined/.test(sodaName(i,j)))}
+  t('ペア36',PAIR.length===36);t('質問18',QS.length===18&&QS.every(q=>q[2].length===3&&q[3]));t('味8',FL.length===8);
+  const seen=new Set();for(let x=0;x<3000;x++)seen.add(typeOf(axes(draw(x),ra())));t('8タイプ全部出る',seen.size===8);
+  const keep=S,html=[];try{for(const n of[2,3,6,8])for(const tm of[false,true]){S=demoState(n,tm);
+    for(const sc of['start','names','join','handoff','quiz','pass','err']){S.scr=sc;S.from=sc==='join'?{players:copyPlayers(S.players.slice(0,n-1))}:null;html.push(V[sc]())}
+    S.scr='reveal';for(let st=0;st<steps().length;st++){S.step=st;S.ui={open:[0],shown:true,g:0,rk:3,hits:[1,0],tries:[1,1]};html.push(V.reveal())}
+    S.ui={g:1,shown:false};S.step=1;html.push(V.reveal());html.push(V.sum())}}catch(e){t('画面でエラー: '+e.message,false)}S=keep;
+  t('undefined・NaNなし',!/undefined|NaN|\[object/.test(html.join('')));
+  t('名前は8文字まで',[...cleanName('あいうえおかきくけこ')].length===NAMEMAX);t('同じ名前',uniqName('あおい',['あおい'])==='あおい2');
+  t('目印が残らない',!/[\u0001\u0002]/.test(html.join('')));
+  {const L=enc({seed:1,teams:false,players:[{name:'あいうえおかきくけこさしす',team:'n',ans:Array(NQ).fill(0)},{name:'x',team:'n',ans:Array(NQ).fill(1)}]},true);t('長い名前は8文字に',[...dec(L).players[0].name].length===NAMEMAX)}
+  t('続きの表示',svWho(null).length===0&&svWho({players:[],draft:[]}).length===0&&svWho({players:[],draft:[null,'あおい']}).join()==='あおい'&&svWho({players:[],from:{players:[{name:'はる'}]}}).join()==='はる');
+  const pass=ng===0;document.title=(pass?'SELFTEST PASS ':'SELFTEST FAIL ')+ok+'/'+(ok+ng);
+  app.innerHTML=`<h2>${pass?'SELFTEST PASS':'SELFTEST FAIL'}</h2><p>${ok} / ${ok+ng}</p><pre id="selftest" style="white-space:pre-wrap">${esc(out.join(' / '))}</pre>`};
+
+/* ===== URLの#で画面を決める ===== */
+const route=()=>{const h=location.hash.replace(/^#/,'');if('#'+h===lastHash&&S)return;lastHash='#'+h;
+  if(h==='selftest'){S=S||fresh();selftest();return}
+  if(h.startsWith('demo-')){demo(h);return}
+  if(/^[sr]1-/.test(h)){try{const G=dec(h);S=fresh({mode:'baton',seed:G.seed,teams:G.teams});if(G.done)Object.assign(S,{players:G.players,scr:'reveal'});else Object.assign(S,{from:G,dteam:['a'],scr:'join'})}catch(e){S=fresh({scr:'err'})}render();return}
+  S=fresh(S&&!S.demo?{mode:S.mode,teams:S.teams,n:S.n}:{});render()};
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
