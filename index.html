@@ -6,6 +6,14 @@
 <title>恋いろソーダ</title>
 <meta name="description" content="2〜8人で遊べる相性診断。答えるとみんなが恋いろのクリームソーダになって、相性とトークのお題が出ます。">
 <meta name="share-base" content="https://jagaimomo117-crypto.github.io/koiiro-soda/">
+<meta property="og:title" content="恋いろソーダ｜みんなで遊ぶ相性診断">
+<meta property="og:description" content="2〜8人で遊べる相性診断。9問に答えると、みんなが恋いろのクリームソーダに。相性とトークのお題が出ます。無料・登録なし。">
+<meta property="og:url" content="https://jagaimomo117-crypto.github.io/koiiro-soda/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jagaimomo117-crypto.github.io/koiiro-soda/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
@@ -116,6 +124,15 @@ input[type=text]::placeholder{color:var(--sub);opacity:.8}
 .tips li{background:var(--chip);border-radius:16px;padding:12px 14px;text-align:left}
 .talk{background:var(--cream);border-radius:20px;padding:16px 18px;text-align:left}
 .talk b{display:block;font-size:13px;color:var(--cherry);margin-bottom:4px}
+.hint{background:var(--chip);border:2px dashed var(--line);border-radius:20px;padding:16px 18px;text-align:left}
+.hint b{display:block;font-size:13px;color:var(--cherry);margin-bottom:4px}
+.hint ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.hint li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:14px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere}
+.hint li span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cherry);color:var(--card);font-size:14px;font-weight:800}
+.hint li:focus{outline:3px solid var(--cherry);outline-offset:2px}
+.hint .btn{margin-top:12px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.moved{background:var(--cream);border-radius:16px;padding:12px 14px;margin-bottom:16px;text-align:center;font-weight:700}
+.moved a{color:var(--cherry);overflow-wrap:anywhere}
 .ans{font-family:"Mochiy Pop One",sans-serif;font-size:clamp(24px,7vw,32px);color:var(--cherry);line-height:1.3}
 .who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
@@ -154,7 +171,7 @@ textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:
 <div class="check" aria-hidden="true"></div>
 <main class="wrap">
   <div id="app" class="card"><h1>恋いろソーダ</h1><p class="sub">読み込み中…</p></div>
-  <p class="foot">診断はお遊びです。答えはこの画面とリンクの中だけに入り、どこにも送られません。<br>© だるま。</p>
+  <p class="foot" id="foot">診断はお遊びです。答えはこの画面とリンクの中だけに入り、どこにも送られません。<br>© だるま。</p>
 </main>
 <script>
 {
@@ -170,26 +187,26 @@ const FL=[
 {n:'ブルーハワイ',c:'#3fa4ff',d:'#1a6fc4',t:'クールな行動派',x:'さっぱりしていて行動が早い。「好き」はあまり言わないけど、いざというとき頼れるタイプ。',k:'ことばより行動を見てあげて。いっしょに新しいことをすると近づける。'},
 {n:'ぶどう',c:'#a777ec',d:'#6f43b8',t:'ミステリアスな一途',x:'心を開くまで時間がかかるけど、好きになったらずっと一途。気持ちは胸にしまうタイプ。',k:'少しずつ距離をつめて。ひみつを話してくれたら、信頼のしるし。'}];
 
-// 質問: [軸, 質問, [[答え, 点]...], トークのお題]  軸 D=距離感(+くっつきたい) E=伝え方(+ことば) P=ペース(+ぐいぐい)
+// 質問: [軸, 質問, [[答え, 点]...], トークのお題, [ヒントの質問3つ（とおまわし→少し近い→かなり近い）]]  軸 D=距離感(+くっつきたい) E=伝え方(+ことば) P=ペース(+ぐいぐい)
 const QS=[
-['D','LINE、理想のペースは？',[['朝から夜までずっと続けたい',2],['1日に何回かでいい',1],['用があるときだけ',-2]],'1日に何回くらい連絡したい？ 数字で言ってみよう'],
-['D','休みの日、恋人とは？',[['朝から夜までいっしょ',2],['半日くらいがちょうどいい',-1],['自分の予定も大事にしたい',-2]],'理想の休日を、朝から順番に話してみよう'],
-['D','恋人とのおそろい（ペアのもの）は？',[['いろいろそろえたい',2],['1つだけならうれしい',1],['ちょっと照れる',-2]],'おそろいにするなら、何がいい？'],
-['D','ひとりの時間は？',[['あんまりいらない',2],['たまにほしい',-1],['ぜったい必要',-2]],'ひとりの時間、何をしていることが多い？'],
-['D','寝る前の通話は？',[['毎日でもしたい',2],['たまにしたい',1],['しなくていい派',-2]],'寝落ち通話、したことある？'],
-['D','恋人と旅行するなら？',[['ずっといっしょに回りたい',2],['ときどき別行動もいい',-1],['行き先だけ同じでもいい',-2]],'2人で行くなら、どこに旅行したい？'],
-['E','「好き」の伝え方は？',[['ことばで何回でも言う',2],['ここぞというときに言う',1],['行動で分かってほしい',-2]],'最近「好きだな」と思った瞬間は？（人でも物でもOK）'],
-['E','記念日にしたいのは？',[['手紙やメッセージを書く',2],['ふたりでお出かけ',-1],['こっそりプレゼントを用意',-2]],'もらってうれしかったプレゼントは？'],
-['E','ケンカしたら？',[['その日のうちに話し合う',2],['落ち着いてから話す',1],['好きなおやつを渡して仲直り',-2]],'仲直りのきっかけ、何があるとうれしい？'],
-['E','相手が落ちこんでいたら？',[['じっくり話を聞く',2],['だまってそばにいる',-1],['おいしいものに連れ出す',-2]],'元気がないとき、してもらいたいことは？'],
-['E','うれしい愛情表現は？',[['ことばで伝えてくれる',2],['話したことを覚えていてくれる',1],['会いに来てくれる',-2]],'言われてうれしかったひとことは？'],
-['E','SNSに恋人のことを載せる？',[['ふつうに載せたい',2],['顔なしならいい',-1],['載せない派',-2]],'SNSに載せるなら、どんな写真がいい？'],
-['P','恋の始まりは？',[['一目ぼれが多い',2],['話しているうちに',-1],['友達からゆっくり',-2]],'好きになるきっかけって、何が多い？'],
-['P','気になる人がいたら？',[['自分から誘う',2],['きっかけを作って待つ',1],['向こうから来てほしい',-2]],'誘うとしたら、どこに誘う？'],
-['P','初デートの行き先は？',[['テーマパークで一日遊ぶ',2],['相手におまかせ',-1],['カフェでゆっくり話す',-2]],'初デートで行きたい場所を、1つずつ言ってみよう'],
-['P','デートの計画は？',[['その場のノリで決める',2],['だいたい決めておく',1],['きっちり予定を立てる',-2]],'これまででいちばん楽しかったお出かけは？'],
-['P','返信が来ないときは？',[['もう1通送っちゃう',2],['気長に待つ',-1],['ぜんぜん気にしない',-2]],'既読がつかないとき、どうしてる？'],
-['P','サプライズは？',[['するのが大好き',2],['されるのが好き',-1],['ちょっと苦手',-2]],'やってみたいサプライズは？']];
+['D','LINE、理想のペースは？',[['朝から夜までずっと続けたい',2],['1日に何回かでいい',1],['用があるときだけ',-2]],'1日に何回くらい連絡したい？ 数字で言ってみよう',['スマホを見る回数、1日に多いほう？','友だちからの連絡、すぐ返す派？','恋人と毎日やりとりしたい？']],
+['D','休みの日、恋人とは？',[['朝から夜までいっしょ',2],['半日くらいがちょうどいい',-1],['自分の予定も大事にしたい',-2]],'理想の休日を、朝から順番に話してみよう',['休みの日は、朝から出かける派？','予定がない休日、さみしくなる？','恋人と会うなら、何時間くらいがいい？']],
+['D','恋人とのおそろい（ペアのもの）は？',[['いろいろそろえたい',2],['1つだけならうれしい',1],['ちょっと照れる',-2]],'おそろいにするなら、何がいい？',['持ち物に、こだわりはある？','友だちと同じ物を買ったことある？','恋人と同じ物を持ってたら、うれしい？']],
+['D','ひとりの時間は？',[['あんまりいらない',2],['たまにほしい',-1],['ぜったい必要',-2]],'ひとりの時間、何をしていることが多い？',['休みの日、ひとりで出かけることはある？','好きなことに夢中なとき、連絡が来たらどうする？','疲れた日は、だれかといたい？ ひとりになりたい？']],
+['D','寝る前の通話は？',[['毎日でもしたい',2],['たまにしたい',1],['しなくていい派',-2]],'寝落ち通話、したことある？',['寝る前、いつも何してる？','電話とメッセージ、どっちが好き？','夜、恋人の声を聞きたくなる？']],
+['D','恋人と旅行するなら？',[['ずっといっしょに回りたい',2],['ときどき別行動もいい',-1],['行き先だけ同じでもいい',-2]],'2人で行くなら、どこに旅行したい？',['旅行では、計画を立てる係？','行きたい場所がちがったら、どうする？','旅先で、ひとりで見たい場所はある？']],
+['E','「好き」の伝え方は？',[['ことばで何回でも言う',2],['ここぞというときに言う',1],['行動で分かってほしい',-2]],'最近「好きだな」と思った瞬間は？（人でも物でもOK）',['友だちに「ありがとう」ってよく言う？','気持ちを伝えるの、照れるほう？','大事なことは、言葉と行動どっちで伝える？']],
+['E','記念日にしたいのは？',[['手紙やメッセージを書く',2],['ふたりでお出かけ',-1],['こっそりプレゼントを用意',-2]],'もらってうれしかったプレゼントは？',['誕生日、どう過ごすのが好き？','プレゼント選び、得意なほう？','大事な日は、形に残る物と思い出、どっちがいい？']],
+['E','ケンカしたら？',[['その日のうちに話し合う',2],['落ち着いてから話す',1],['好きなおやつを渡して仲直り',-2]],'仲直りのきっかけ、何があるとうれしい？',['イヤなことがあったら、すぐ顔に出る？','モヤモヤしたら、だれかに話す？','気まずいとき、先に声をかけるほう？']],
+['E','相手が落ちこんでいたら？',[['じっくり話を聞く',2],['だまってそばにいる',-1],['おいしいものに連れ出す',-2]],'元気がないとき、してもらいたいことは？',['友だちから相談されること、多い？','自分が元気ないとき、どうしてほしい？','元気づけるなら、言葉？ 食べ物？']],
+['E','うれしい愛情表現は？',[['ことばで伝えてくれる',2],['話したことを覚えていてくれる',1],['会いに来てくれる',-2]],'言われてうれしかったひとことは？',['ほめられたら、すなおに喜べる？','会えない日、何があるとうれしい？','恋人にされたらうれしいこと、1つ言うと？']],
+['E','SNSに恋人のことを載せる？',[['ふつうに載せたい',2],['顔なしならいい',-1],['載せない派',-2]],'SNSに載せるなら、どんな写真がいい？',['スマホの写真、何がいちばん多い？','自撮りは、よくするほう？','友だちとの写真、ネットにあげる？']],
+['P','恋の始まりは？',[['一目ぼれが多い',2],['話しているうちに',-1],['友達からゆっくり',-2]],'好きになるきっかけって、何が多い？',['第一印象って、当たるほう？','人と仲良くなるの、早いほう？','好きになるまで、時間がかかる？']],
+['P','気になる人がいたら？',[['自分から誘う',2],['きっかけを作って待つ',1],['向こうから来てほしい',-2]],'誘うとしたら、どこに誘う？',['遊びの予定、自分から立てる？','グループで、最初に話しかけるほう？','好きな人には、自分から話しかける？']],
+['P','初デートの行き先は？',[['テーマパークで一日遊ぶ',2],['相手におまかせ',-1],['カフェでゆっくり話す',-2]],'初デートで行きたい場所を、1つずつ言ってみよう',['遊ぶなら、にぎやかな所？ 静かな所？','初めての場所、ワクワクする？','最初は、話す時間が多いほうがいい？']],
+['P','デートの計画は？',[['その場のノリで決める',2],['だいたい決めておく',1],['きっちり予定を立てる',-2]],'これまででいちばん楽しかったお出かけは？',['旅行の荷物、前の日に準備する？','待ち合わせ、早めに着くほう？','お出かけの日、行き先は決めておく？']],
+['P','返信が来ないときは？',[['もう1通送っちゃう',2],['気長に待つ',-1],['ぜんぜん気にしない',-2]],'既読がつかないとき、どうしてる？',['スマホの通知、すぐ見るほう？','待つのは得意？ 苦手？','既読がつかないと、気になる？']],
+['P','サプライズは？',[['するのが大好き',2],['されるのが好き',-1],['ちょっと苦手',-2]],'やってみたいサプライズは？',['ドッキリの動画や番組は好き？','人を喜ばせる計画、立てるの好き？','誕生日に突然お祝いされたら、うれしい？']]];
 
 // ふたりのソーダの1行（いちご,ピーチ,オレンジ,メロン,レモン,ラムネ,ブルーハワイ,ぶどう の順で 0-0,0-1…7-7）
 const PAIR=[
@@ -307,6 +324,15 @@ const dec=h=>{const parts=String(h).replace(/^#/,'').split('-');if(parts.length<
   if(!players.length||players.length>MAXP)throw new Error('count');return{done:v==='r1',seed,teams:fl==='t',players}};
 const base=()=>{const m=document.querySelector('meta[name=share-base]'),c=m&&m.content.trim();return c||location.href.split('#')[0]};
 const linkFor=(G,done)=>base()+'#'+enc(G,done);
+/* ===== 遊んだ回数を数える（本番のページだけ。名前と答えは送らない） ===== */
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdszQpxxxWMDNWZLP6KJebiP9onjblfMkIMNjWhEu7thwT5Dg/formResponse';
+const SENTKEY='koiiro-soda-sent',sentMem=new Set();
+const isProd=()=>{try{return location.protocol==='https:'&&new URL(base()).host===location.host}catch(e){return false}};
+const gameId=()=>fnv('g|'+S.seed+'|'+S.players.map(p=>p.ans.join('')).join('|')).toString(36);
+const countPlay=()=>{if(S.demo||S.scr!=='reveal'||!isProd()||S.players.length<2)return;const id=gameId();let sent=[];
+  try{sent=JSON.parse(localStorage.getItem(SENTKEY)||'[]');if(!Array.isArray(sent))sent=[]}catch(e){sent=[]}
+  if(sent.includes(id)||sentMem.has(id))return;sentMem.add(id);sent.push(id);try{localStorage.setItem(SENTKEY,JSON.stringify(sent.slice(-50)))}catch(e){}
+  try{fetch(FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1765721025':'play','entry.554438243':S.mode,'entry.77060158':String(S.players.length),'entry.1739001840':S.teams?'t':'n','entry.1479975372':id})}).catch(()=>{})}catch(e){}};
 const cleanName=s=>[...String(s).replace(/[\u0000-\u001f\u007f]/g,'').trim().replace(/\s+/g,' ')].slice(0,NAMEMAX).join('');
 // 名前を行の途中で切らないための目印（表示のときに <span class="nw"> にする）
 const nmk=s=>'\u0001'+s+'\u0002',nwN=s=>s.replace(/\u0001([^\u0001\u0002]*)\u0002/g,'<span class="nw">$1</span>');
@@ -360,8 +386,8 @@ const pcHint='<p class="sub pc-hint">LINEのボタンは、スマホのLINEア�
 const V={};
 const svWho=sv=>{if(!sv)return[];const arr=x=>Array.isArray(x)?x:[],ps=arr(sv.players).length?arr(sv.players):arr(sv.from&&sv.from.players);
   return ps.length?ps.map(p=>String(p&&p.name||'')).filter(Boolean):arr(sv.draft).filter(x=>typeof x==='string').map(cleanName).filter(Boolean)};
-V.start=()=>{const sv=S.demo?null:load(),L=S.mode==='local',who=svWho(sv);
-  return`<div class="hero"><div class="cheers">${pic(0)}${pic(3)}</div><h1>恋いろソーダ</h1><p>答えると、みんなが恋いろのクリームソーダに。相性と、話のネタが出てくる診断です。</p></div>
+V.start=()=>{const sv=S.demo?null:load(),L=S.mode==='local',who=svWho(sv),moved=!S.demo&&location.protocol==='https:'&&!isProd();
+  return`${moved?`<p class="moved">恋いろソーダは新しいページに引っ越しました<br><a href="${esc(base())}" target="_blank" rel="noopener">${esc(base())}</a></p>`:''}<div class="hero"><div class="cheers">${pic(0)}${pic(3)}</div><h1>恋いろソーダ</h1><p>答えると、みんなが恋いろのクリームソーダに。相性と、話のネタが出てくる診断です。</p></div>
 ${who.length?`<div class="talk gap"><b>前回の続きがあります</b><p>${esc(who.join('・'))}</p><div class="row" style="margin-top:8px"><button class="btn soft" data-act="resume" style="width:auto;flex:1">続きから</button><button class="link" data-act="discard">消す</button></div></div>`:''}
 <div class="stack gap">
 <div><span class="lab">遊び方</span><div class="seg" role="group" aria-label="遊び方"><button data-act="mode" data-v="local" aria-pressed="${L}">1台で回す<small>その場にいる人と</small></button><button data-act="mode" data-v="baton" aria-pressed="${!L}">リンクでバトン<small>LINEで順番に回す</small></button></div></div>
@@ -397,6 +423,10 @@ const meters=m=>`<div class="meters">${m.map((v,i)=>`<div class="meter"><span>${
 const talkCards=R=>R.talk.map(t=>`<div class="talk"><b>${esc(t.h)}</b><p>${nwN(esc(t.t))}</p></div>`).join('');
 const tipList=R=>`<ul class="tips" style="margin-top:10px">${R.tips.map(t=>`<li>${nwN(esc(t))}</li>`).join('')}</ul>`;
 const rankRow=(R,x,i)=>{const A=R.P[x.i],B=R.P[x.j];return`<div class="rk${i===0?' top':''}"><span class="n">${i+1}位</span><div class="row" style="flex-wrap:nowrap;gap:8px">${pic(A.t,B.t)}<div><b>${esc(A.name)} × ${esc(B.name)}</b><p class="sub">${sodaH(A.t,B.t)}</p></div></div><span class="p">${x.pct}%</span></div>`};
+const hintBox=(R,qi,p,gu)=>{const h=clamp(S.ui.h||0,0,3),hs=QS[qi][4];
+  return`<div class="hint gap"><b>ヒントタイム</b><p>${R.two?esc(gu.name)+'さんから'+esc(p.name)+'さんに':'みんなから'+esc(p.name)+'さんに'}、質問を3つまでできます。${esc(p.name)}さんは、答えそのものは言わずに答えてね。</p>
+${h?`<ol>${hs.slice(0,h).map((x,i)=>`<li${i===h-1?' tabindex="-1" id="hnew"':''}><span aria-hidden="true">${i+1}</span><div>${esc(x)}</div></li>`).join('')}</ol>`:''}
+${h<3?`<button class="btn soft" data-act="hint">質問カードをひく（あと${3-h}枚）</button>`:'<p style="margin-top:12px;font-weight:800">質問はここまで！ そろそろ予想しよう</p>'}</div>`};
 const sync=R=>{const u=S.ui;if(!R.two||!u.tries||!(u.tries[0]+u.tries[1]))return'';return`<p class="sub">以心伝心度：${R.P.map((p,i)=>`${esc(p.name)}さん ${u.hits[i]}/${u.tries[i]}問`).join('、')}</p>`};
 V.reveal=()=>{const R=res(),u=S.ui;switch(steps()[S.step]){
 case'types':{const open=u.open||[],all=open.length>=R.P.length;
@@ -407,6 +437,7 @@ case'guess':{const g=u.g||0,G=R.gs[g],p=R.P[G.p],qi=R.I[G.k],a=p.ans[G.k],gu=R.t
   const same=R.P.filter((x,i)=>i!==G.p&&x.ans[G.k]===a).map(x=>esc(x.name));
   return head()+`<span class="mc">答え合わせ ${g+1} / ${R.gs.length}</span><h2>${esc(p.name)}さんの答えを当てよう</h2>
 <div class="talk gap"><b>しつもん</b><p class="q" style="font-size:clamp(20px,5.6vw,24px)">${esc(QS[qi][1])}</p><p class="sub" style="margin-top:6px">${QS[qi][2].map(c=>esc(c[0])).join(' ／ ')}</p></div>
+${u.shown?'':hintBox(R,qi,p,gu)}
 ${u.shown?`<div class="big gap"><p class="sub">${esc(p.name)}さんの答えは…</p><p class="ans">「${esc(cl(qi,a))}」</p><p>${same.length?'同じ答え：'+same.join('・')+'さん':'同じ答えの人はいませんでした'}</p></div>
 ${R.two&&!u.marked?`<p class="gap" style="text-align:center;font-weight:800">${esc(gu.name)}さんの予想は？</p><div class="seg" style="margin-top:8px"><button data-act="hit" data-v="1">当たり！</button><button data-act="hit" data-v="0">はずれ…</button></div>`:`<button class="btn gap" data-act="gnext">${g+1<R.gs.length?'次のしつもん':'次へ：相性発表'}</button>`}`
 :`<p class="gap">${R.two?esc(gu.name)+'さんが予想して、声に出して言ってね。':'みんなで「せーの！」で予想を言ってね。'}</p><button class="btn gap" data-act="show">答えを見る</button>`}
@@ -441,7 +472,7 @@ let lastHash='';
 const setHash=h=>{lastHash='#'+h;try{location.hash=h}catch(e){}};
 const render=()=>{const f=V[S.scr]||V.start;app.innerHTML=(S.demo&&S.scr!=='sum'?'<p style="margin:0 0 8px"><span class="tag">見本データ</span></p>':'')+f();
   const h=app.querySelector('h1,h2,.q');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(e){}}
-  if(!S.demo&&S.scr!=='start'&&S.scr!=='err')save()};
+  if(!S.demo&&S.scr!=='start'&&S.scr!=='err')save();countPlay()};
 const go=(scr,o)=>{Object.assign(S,o||{},{scr});render();window.scrollTo(0,0)};
 const err=m=>{const e=document.getElementById('err');if(e)e.textContent=m};
 const readDraft=()=>app.querySelectorAll('input[id^=nm]').forEach(el=>{S.draft[+el.id.slice(2)]=el.value});
@@ -465,10 +496,11 @@ join:()=>{readDraft();const nm=cleanName(S.draft[0]||'');if(!nm){err('ニック�
 finish:()=>{if(S.scr==='join'&&S.from)S.players=copyPlayers(S.from.players);if(S.players.length<2)return;
   setHash(enc({seed:S.seed,teams:S.teams,players:S.players},true));go('reveal',{step:0,ui:{}})},
 flip:b=>{const o=S.ui.open||(S.ui.open=[]),i=+b.dataset.i;if(!o.includes(i))o.push(i);render()},
-next:()=>{if(S.step+1<steps().length){S.step++;S.ui.shown=false;S.ui.marked=false;render();window.scrollTo(0,0)}else go('sum')},
+next:()=>{if(S.step+1<steps().length){S.step++;S.ui.shown=false;S.ui.marked=false;S.ui.h=0;render();window.scrollTo(0,0)}else go('sum')},
 show:()=>{S.ui.shown=true;render()},
+hint:()=>{S.ui.h=Math.min(3,(S.ui.h||0)+1);render();const c=document.getElementById('hnew');if(c)try{c.focus()}catch(e){}},
 hit:b=>{const G=res().gs[S.ui.g||0],gi=1-G.p,u=S.ui;u.hits=u.hits||[0,0];u.tries=u.tries||[0,0];u.tries[gi]++;if(b.dataset.v==='1')u.hits[gi]++;u.marked=true;render()},
-gnext:()=>{const g=(S.ui.g||0)+1;S.ui.shown=false;S.ui.marked=false;if(g<res().gs.length){S.ui.g=g;render()}else A.next()},
+gnext:()=>{const g=(S.ui.g||0)+1;S.ui.shown=false;S.ui.marked=false;S.ui.h=0;if(g<res().gs.length){S.ui.g=g;render()}else A.next()},
 rk:()=>{S.ui.rk=(S.ui.rk||0)+1;render()},
 sum:()=>go('sum'),
 again:()=>{Object.assign(S,{seed:newSeed(),ui:{},step:0});
@@ -486,9 +518,9 @@ app.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode=
 /* ===== 見本データ（確認用。#demo-画面名-人数-team-dark） ===== */
 const DEMO=[[0,0,1,0,0,1,0,0,1],[2,1,2,2,1,2,1,2,2],[0,1,0,1,0,1,0,1,0],[1,2,1,1,0,2,2,1,1],[2,2,2,0,0,0,1,1,1],[0,0,0,2,2,2,0,1,2],[1,0,2,1,0,2,1,0,2],[2,0,1,2,0,1,2,0,1]];
 const demoState=(n,tm)=>fresh({demo:true,teams:tm,n,seed:4242,dteam:Array.from({length:MAXP},(_,i)=>i<n/2?"a":"b"),players:Array.from({length:n},(_,i)=>({name:SAMPLE[i],team:tm?(i<n/2?'a':'b'):'n',ans:DEMO[i].slice()})),cur:Math.min(1,n-1),k:3});
-const demo=h=>{const ps=h.split('-').slice(1),scr=ps[0],n=clamp(+(ps.find(p=>/^\d+$/.test(p))||2),2,MAXP),st={types:0,guess:1,pair:2,rank:2,talk:3,luck:4};
+const demo=h=>{const ps=h.split('-').slice(1),scr=ps[0],n=clamp(+(ps.find(p=>/^\d+$/.test(p))||2),2,MAXP),st={types:0,guess:1,hint:1,pair:2,rank:2,talk:3,luck:4};
   if(ps.includes('dark'))document.documentElement.dataset.theme='dark';S=demoState(n,ps.includes('team'));
-  if(scr in st)Object.assign(S,{scr:'reveal',step:st[scr],ui:{open:scr==='types'?[0,1]:[],g:0,shown:scr==='guess',rk:scr==='rank'?3:0}});else S.scr=V[scr]?scr:'start';
+  if(scr in st)Object.assign(S,{scr:'reveal',step:st[scr],ui:{open:scr==='types'?[0,1]:[],g:0,shown:scr==='guess',h:scr==='hint'?2:0,rk:scr==='rank'?3:0}});else S.scr=V[scr]?scr:'start';
   if(scr==='join')S.from={players:copyPlayers(S.players.slice(0,n-1))};render()};
 
 /* ===== 自己テスト（#selftest） ===== */
@@ -504,12 +536,13 @@ const selftest=()=>{const out=[];let ok=0,ng=0;const t=(nm,c)=>{if(c)ok++;else{n
     t('相性60〜99',c1.pct>=60&&c1.pct<=99);t('入れ替えても同じ',c1.pct===c2.pct&&c1.meters.join()===c2.meters.join());t('メーター1〜5',c1.meters.every(v=>v>=1&&v<=5))}
   for(let x=0;x<60;x++){const s=Math.floor(r()*SEEDMAX),I=draw(s);t('同じ番号は同じ質問',draw(s).join()===I.join());t('9問・重なりなし',I.length===NQ&&new Set(I).size===NQ);t('軸ごとに3問',['D','E','P'].every(ax=>I.filter(i=>QS[i][0]===ax).length===3))}
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){t(`ペア ${i}-${j}`,typeof PAIR[pidx(i,j)]==='string'&&PAIR[pidx(i,j)].length>5&&pidx(i,j)===pidx(j,i));t('名前 '+i+j,!/undefined/.test(sodaName(i,j)))}
-  t('ペア36',PAIR.length===36);t('質問18',QS.length===18&&QS.every(q=>q[2].length===3&&q[3]));t('味8',FL.length===8);
+  t('ヒント3つずつ',QS.every(q=>Array.isArray(q[4])&&q[4].length===3&&q[4].every(x=>typeof x==='string'&&x.trim().length>0)));t('ペア36',PAIR.length===36);t('質問18',QS.length===18&&QS.every(q=>q[2].length===3&&q[3]));t('味8',FL.length===8);
   const seen=new Set();for(let x=0;x<3000;x++)seen.add(typeOf(axes(draw(x),ra())));t('8タイプ全部出る',seen.size===8);
   const keep=S,html=[];try{for(const n of[2,3,6,8])for(const tm of[false,true]){S=demoState(n,tm);
     for(const sc of['start','names','join','handoff','quiz','pass','err']){S.scr=sc;S.from=sc==='join'?{players:copyPlayers(S.players.slice(0,n-1))}:null;html.push(V[sc]())}
     S.scr='reveal';for(let st=0;st<steps().length;st++){S.step=st;S.ui={open:[0],shown:true,g:0,rk:3,hits:[1,0],tries:[1,1]};html.push(V.reveal())}
-    S.ui={g:1,shown:false};S.step=1;html.push(V.reveal());html.push(V.sum())}}catch(e){t('画面でエラー: '+e.message,false)}S=keep;
+    for(let h=0;h<=3;h++){S.ui={g:1,shown:false,h};S.step=1;const x=V.reveal();html.push(x);t('ヒントの枚数 '+h,(x.match(/<li/g)||[]).length===h&&x.includes('ヒントタイム'))}
+    S.ui={g:0,shown:true,h:2};S.step=1;t('答えのあとはヒントなし',!V.reveal().includes('ヒントタイム'));html.push(V.sum())}}catch(e){t('画面でエラー: '+e.message,false)}S=keep;
   t('undefined・NaNなし',!/undefined|NaN|\[object/.test(html.join('')));
   t('名前は8文字まで',[...cleanName('あいうえおかきくけこ')].length===NAMEMAX);t('同じ名前',uniqName('あおい',['あおい'])==='あおい2');
   t('目印が残らない',!/[\u0001\u0002]/.test(html.join('')));
@@ -525,6 +558,7 @@ const route=()=>{const h=location.hash.replace(/^#/,'');if('#'+h===lastHash&&S)r
   if(/^[sr]1-/.test(h)){try{const G=dec(h);S=fresh({mode:'baton',seed:G.seed,teams:G.teams});if(G.done)Object.assign(S,{players:G.players,scr:'reveal'});else Object.assign(S,{from:G,dteam:['a'],scr:'join'})}catch(e){S=fresh({scr:'err'})}render();return}
   S=fresh(S&&!S.demo?{mode:S.mode,teams:S.teams,n:S.n}:{});render()};
 window.addEventListener('hashchange',route);
+if(isProd()){const f=document.getElementById('foot');if(f)f.innerHTML='診断はお遊びです。名前や答えはどこにも送りません。遊んだ回数だけを、名前なしで数えています（日付・人数・遊び方）。<br>© だるま。'}
 route();
 }
 </script>
