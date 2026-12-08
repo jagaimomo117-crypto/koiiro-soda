@@ -4,4 +4,4 @@
 
 遊ぶ: https://jagaimomo117-crypto.github.io/koiiro-soda/
 
-© だるま。
+© Party Cue

@@ -171,7 +171,7 @@ textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:
 <div class="check" aria-hidden="true"></div>
 <main class="wrap">
   <div id="app" class="card"><h1>恋いろソーダ</h1><p class="sub">読み込み中…</p></div>
-  <p class="foot" id="foot">診断はお遊びです。答えはこの画面とリンクの中だけに入り、どこにも送られません。<br>© だるま。</p>
+  <p class="foot" id="foot">診断はお遊びです。答えはこの画面とリンクの中だけに入り、どこにも送られません。<br>© Party Cue</p>
 </main>
 <script>
 {
@@ -558,7 +558,7 @@ const route=()=>{const h=location.hash.replace(/^#/,'');if('#'+h===lastHash&&S)r
   if(/^[sr]1-/.test(h)){try{const G=dec(h);S=fresh({mode:'baton',seed:G.seed,teams:G.teams});if(G.done)Object.assign(S,{players:G.players,scr:'reveal'});else Object.assign(S,{from:G,dteam:['a'],scr:'join'})}catch(e){S=fresh({scr:'err'})}render();return}
   S=fresh(S&&!S.demo?{mode:S.mode,teams:S.teams,n:S.n}:{});render()};
 window.addEventListener('hashchange',route);
-if(isProd()){const f=document.getElementById('foot');if(f)f.innerHTML='診断はお遊びです。名前や答えはどこにも送りません。遊んだ回数だけを、名前なしで数えています（日付・人数・遊び方）。<br>© だるま。'}
+if(isProd()){const f=document.getElementById('foot');if(f)f.innerHTML='診断はお遊びです。名前や答えはどこにも送りません。遊んだ回数だけを、名前なしで数えています（日付・人数・遊び方）。<br>© Party Cue'}
 route();
 }
 </script>
